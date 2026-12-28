@@ -36,6 +36,7 @@ The publish workflow (.github/workflows/publish.yml) runs daily at 17:45 UTC and
 - Uses `lucacome/docker-image-update-checker` to rebuild only when base images update (on scheduled runs)
 - Builds all version stages (1.2, 1.3, 2.0, 2.1) with appropriate tags
 - `publish.yml` holds the matrix and calls the reusable workflow `build-image.yml` for each item. It builds amd64 and arm64 on native runners (`.github/scripts/build.sh`), pushes them without a tag, and then joins them under the final tags (`.github/scripts/publish.sh`). Tags change only if both platforms were built.
+- Docker Hub allows a free account 200 pulls (manifest downloads) per 6 hours and then answers `429 Too Many Requests`. Do not use `docker buildx imagetools create` for publishing: it needs 32 of them per image.
 - The `latest` tag points to PHP 8.5 CLI (`latest_php_version` in the workflow)
 
 ## Common Commands
