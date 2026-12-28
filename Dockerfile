@@ -12,6 +12,8 @@ RUN if grep -q "VERSION_CODENAME=bullseye" /etc/os-release; then \
 
 RUN apt-get update && apt-get install -y mariadb-client openssh-client zlib1g-dev zip libpng-dev libzip-dev
 RUN docker-php-ext-install -j$(nproc) pdo_mysql zip
+# The official PHP 8.6+ images do not contain mbstring.
+RUN php -m | grep -qx mbstring || ( apt-get install -y libonig-dev && docker-php-ext-install -j$(nproc) mbstring )
 
 RUN test ! -f /usr/sbin/apache2 || a2enmod rewrite
 

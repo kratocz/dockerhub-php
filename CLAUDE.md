@@ -20,7 +20,7 @@ The Dockerfile uses multi-stage builds with versioned targets (`v1_2`, `v1_3`, `
 
 Version-specific behavior is decided by `PHP_VERSION_ID` or `php -m` inside the build, not by the image name:
 
-- **PHP 8.6+**: the official images have no `pecl` and are ZTS. xdebug, memcached and redis are built from source with `docker-php-ext-install`; the versions are pinned in `ARG`s in the Dockerfile. Return to stable xdebug and memcached releases once they support PHP 8.6.
+- **PHP 8.6+**: the official images have no `pecl` and no mbstring, and are ZTS. mbstring is added in v1_2. xdebug, memcached and redis are built from source with `docker-php-ext-install`; the versions are pinned in `ARG`s in the Dockerfile. Return to stable xdebug and memcached releases once they support PHP 8.6.
 - **PHP 8.5+**: OPcache is built into PHP, `docker-php-ext-install opcache` would fail.
 - **Bullseye** (including all PHP 7.4 images): packages come from `archive.debian.org`, because the main mirrors no longer have the security packages.
 

@@ -50,6 +50,7 @@ See [Dockerfile](https://github.com/kratocz/dockerhub-php/blob/main/Dockerfile) 
 
 - The images are thread-safe (ZTS), because the official `php:8.6` images are. Extensions built for non-thread-safe PHP do not work in them.
 - The official image no longer contains `pecl`. Build additional extensions from source with `docker-php-ext-install`.
+- The official image no longer contains the mbstring extension. These images add it back.
 - Xdebug is 3.6.0alpha1 and memcached is a development snapshot (3.4.1dev), because their latest stable releases do not support PHP 8.6 yet.
 
 ## Included Extensions & Packages
