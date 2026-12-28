@@ -21,12 +21,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php_version: [7.4, 8.1, 8.2, 8.3, 8.4]
+        php_version: [7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6]
         web_server: ["", "-apache"]
         os_version: ["", "-bullseye", "-bookworm"]
         exclude:
           - php_version: 7.4
             os_version: "-bookworm"
+          - php_version: 8.5
+            os_version: "-bullseye"
+          - php_version: 8.6
+            os_version: "-bullseye"
     runs-on: ubuntu-latest
     #runs-on: [self-hosted, linux, x64]
     #runs-on: [linux, x64]

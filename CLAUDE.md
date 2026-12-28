@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository builds extended PHP Docker images based on official PHP images. Images are published to Docker Hub at `krato/php` with multiple PHP versions (7.2, 7.4, 8.1, 8.2) and configurations (CLI, Apache, Bullseye, Bookworm).
+This repository builds extended PHP Docker images based on official PHP images. Images are published to Docker Hub at `krato/php` with multiple PHP versions (7.4, 8.1–8.6) and configurations (CLI, Apache, Bullseye, Bookworm).
 
 ## Architecture
 
@@ -12,11 +12,17 @@ This repository builds extended PHP Docker images based on official PHP images. 
 
 The Dockerfile uses multi-stage builds with versioned targets (`v1_2`, `v1_3`, `v2_0`, `v2_1`, `latest`):
 
-- **v1_2** (Dockerfile:4): Base layer - MySQL client, SSH, zip, PNG support, pdo_mysql extension
-- **v1_3** (Dockerfile:14): Adds sendmail, GD library (with JPEG/PNG/FreeType), mysqli, xdebug (version-specific)
-- **v2_0** (Dockerfile:27): Removes sendmail, adds memcached and redis (PHP 7+), opcache
-- **v2_1** (Dockerfile:36): Apache configuration - enables remoteip module with X-Forwarded-For header support for proxies
-- **latest** (Dockerfile:42): Alias to v2_1
+- **v1_2**: Base layer - MySQL client, SSH, zip, PNG support, pdo_mysql extension
+- **v1_3**: Adds sendmail, GD library (with JPEG/PNG/FreeType), mysqli, xdebug (version-specific, installed but not enabled)
+- **v2_0**: Removes sendmail, adds memcached and redis (PHP 7+), opcache
+- **v2_1**: Apache configuration - enables remoteip module with X-Forwarded-For header support for proxies
+- **latest**: Alias to v2_1
+
+Version-specific behavior is decided by `PHP_VERSION_ID` or `php -m` inside the build, not by the image name:
+
+- **PHP 8.6+**: the official images have no `pecl` and are ZTS. xdebug, memcached and redis are built from source with `docker-php-ext-install`; the versions are pinned in `ARG`s in the Dockerfile. Return to stable xdebug and memcached releases once they support PHP 8.6.
+- **PHP 8.5+**: OPcache is built into PHP, `docker-php-ext-install opcache` would fail.
+- **Bullseye** (including all PHP 7.4 images): packages come from `archive.debian.org`, because the main mirrors no longer have the security packages.
 
 Each stage builds on the previous, allowing users to select feature sets via tag suffixes (e.g., `8.1-apache-1` uses v1_3).
 
@@ -25,10 +31,11 @@ Each stage builds on the previous, allowing users to select feature sets via tag
 The publish workflow (.github/workflows/publish.yml) runs daily at 17:45 UTC and on every push:
 
 - Builds matrix of PHP versions × web servers × OS versions
-- Only pushes to Docker Hub on `main` branch
+- Only pushes to Docker Hub on `main` branch; a push to `main` rebuilds and republishes all tags
+- GitHub disables the scheduled workflow after 60 days without repository activity (it happened on 2025-12-15). Check with `gh workflow list --all`, enable with `gh workflow enable publish.yml`
 - Uses `lucacome/docker-image-update-checker` to rebuild only when base images update (on scheduled runs)
 - Builds all version stages (1.2, 1.3, 2.0, 2.1) with appropriate tags
-- The `latest` tag points to PHP 8.2 CLI (currently set in workflow:43)
+- The `latest` tag points to PHP 8.2 CLI (`latest_php_version` in the workflow)
 
 ## Common Commands
 
@@ -54,11 +61,11 @@ docker run -it test:8.2 php -v
 
 ### Workflow Testing
 
-The workflow only pushes on `main` branch. To test workflow changes without publishing, push to a non-main branch.
+The workflow only pushes on `main` branch. To test workflow changes without publishing, push to a non-main branch. The branch name must not contain `/`, because the trigger pattern is `*`.
 
 ## Key Configuration
 
-- **Latest PHP version**: Set in .github/workflows/publish.yml:43 (`latest_php_version`)
-- **Supported PHP versions**: Matrix in .github/workflows/publish.yml:24
-- **OS versions**: PHP 7.2 excludes Bullseye/Bookworm (see excludes in workflow:27-33)
+- **Latest PHP version**: `latest_php_version` in .github/workflows/publish.yml
+- **Supported PHP versions**: `matrix.php_version` in .github/workflows/publish.yml
+- **OS versions**: PHP 7.4 has no Bookworm, PHP 8.5+ has no Bullseye (see `matrix.exclude` in the workflow)
 - **Docker Hub credentials**: Stored in GitHub secrets (`DOCKER_USERNAME`, `DOCKER_PASSWORD`)

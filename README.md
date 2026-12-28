@@ -8,18 +8,19 @@ Pre-built images are available on Docker Hub: https://hub.docker.com/r/krato/php
 
 ## Supported PHP Versions
 
-- **7.2** (CLI & Apache)
 - **7.4** (CLI & Apache)
 - **8.1** (CLI & Apache)
 - **8.2** (CLI & Apache)
 - **8.3** (CLI & Apache)
 - **8.4** (CLI & Apache)
+- **8.5** (CLI & Apache)
+- **8.6** (CLI & Apache, see [notes](#php-86-notes))
 - **latest** (currently PHP 8.2 CLI)
 
 ## Tag Format
 
 ```
-<PHP_VERSION>[-apache][-<VERSION_SUFFIX>][-<OS_VERSION>]
+<PHP_VERSION>[-apache][-<OS_VERSION>][-<VERSION_SUFFIX>]
 ```
 
 ### Examples
@@ -27,8 +28,8 @@ Pre-built images are available on Docker Hub: https://hub.docker.com/r/krato/php
 - `8.2` - PHP 8.2 CLI with latest features
 - `8.1-apache` - PHP 8.1 with Apache
 - `8.3-apache-1` - PHP 8.3 Apache with v1.3 feature set (fixed)
-- `7.4-bookworm` - PHP 7.4 CLI on Debian Bookworm
-- `8.2-apache-2-bullseye` - PHP 8.2 Apache with v2.0 features on Debian Bullseye
+- `8.4-bookworm` - PHP 8.4 CLI on Debian Bookworm
+- `8.2-apache-bullseye-2` - PHP 8.2 Apache with v2.1 features on Debian Bullseye
 
 ### Version Suffixes (Feature Sets)
 
@@ -42,8 +43,14 @@ See [Dockerfile](https://github.com/kratocz/dockerhub-php/blob/main/Dockerfile) 
 ### OS Versions
 
 - `` (default) - Latest Debian version for the PHP version
-- `-bullseye` - Debian 11 (not available for PHP 7.2)
-- `-bookworm` - Debian 12 (not available for PHP 7.2, 7.4)
+- `-bullseye` - Debian 11, end of life (not available for PHP 8.5 and newer)
+- `-bookworm` - Debian 12 (not available for PHP 7.4)
+
+### PHP 8.6 Notes
+
+- The images are thread-safe (ZTS), because the official `php:8.6` images are. Extensions built for non-thread-safe PHP do not work in them.
+- The official image no longer contains `pecl`. Build additional extensions from source with `docker-php-ext-install`.
+- Xdebug is 3.6.0alpha1 and memcached is a development snapshot (3.4.1dev), because their latest stable releases do not support PHP 8.6 yet.
 
 ## Included Extensions & Packages
 
@@ -55,7 +62,7 @@ See [Dockerfile](https://github.com/kratocz/dockerhub-php/blob/main/Dockerfile) 
 ### Version 1.3 (Tag suffix: -1)
 All from v1.2 plus:
 - **Packages**: sendmail, libjpeg, libfreetype
-- **Extensions**: mysqli, gd (with JPEG/PNG/FreeType), xdebug (version-specific)
+- **Extensions**: mysqli, gd (with JPEG/PNG/FreeType), xdebug (version-specific, installed but not enabled; enable it with `docker-php-ext-enable xdebug`)
 
 ### Version 2.0
 All from v1.3 except sendmail, plus:
