@@ -12,17 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php_version: ["7.4", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
+        php_version: ["8.2", "8.3", "8.4", "8.5", "8.6"]
         web_server: ["", "-apache"]
-        os_version: ["", "-bullseye", "-bookworm"]
-        latest_php_version: ["8.2"]
-        exclude:
-          - php_version: "7.4"
-            os_version: "-bookworm"
-          - php_version: "8.5"
-            os_version: "-bullseye"
-          - php_version: "8.6"
-            os_version: "-bullseye"
+        os_version: ["", "-bookworm"]
+        latest_php_version: ["8.5"]
     uses: ./.github/workflows/build-image.yml
     with:
       tag: ${{ matrix.php_version }}${{ matrix.web_server }}${{ matrix.os_version }}

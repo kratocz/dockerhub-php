@@ -1,14 +1,9 @@
 # Example showing how to test this:
-#   docker build --build-arg PHP_IMAGE=php:8.2 --target v2_1 --tag test:8.2 .
+#   docker build --build-arg PHP_IMAGE=php:8.5 --target v2_1 --tag test:8.5 .
 ARG PHP_IMAGE="php"
 FROM ${PHP_IMAGE} AS v1_2
 
 LABEL org.opencontainers.image.authors="krato@krato.cz"
-
-# Debian 11 (Bullseye) is EOL and its security packages were removed from the main mirrors.
-RUN if grep -q "VERSION_CODENAME=bullseye" /etc/os-release; then \
-        sed -i -E "s#http://(deb|security)\.debian\.org/#http://archive.debian.org/#" /etc/apt/sources.list; \
-    fi
 
 RUN apt-get update && apt-get install -y mariadb-client openssh-client zlib1g-dev zip libpng-dev libzip-dev
 RUN docker-php-ext-install -j$(nproc) pdo_mysql zip
@@ -21,9 +16,7 @@ FROM v1_2 AS v1_3
 
 RUN apt-get install -y sendmail libjpeg-dev libjpeg62-turbo-dev libfreetype6-dev
 RUN docker-php-ext-install -j$(nproc) mysqli
-RUN docker-php-ext-configure gd --with-freetype-dir=/usr --with-png-dir=/usr --with-jpeg-dir=/usr \
-    || docker-php-ext-configure gd --with-freetype --with-jpeg --with-png \
-    || docker-php-ext-configure gd --with-freetype --with-jpeg
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 RUN docker-php-ext-install -j$(nproc) gd
 # Xdebug is only installed, not enabled (enable it with: docker-php-ext-enable xdebug).
 # The official PHP 8.6+ images do not contain pecl, so extensions are built from source there.
@@ -39,10 +32,8 @@ RUN set -e; \
         docker-php-ext-install -j$(nproc) xdebug; \
         docker-php-source delete; \
         rm -r /tmp/xdebug.tar.gz /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini; \
-    elif php -r 'exit(PHP_VERSION_ID >= 80000 ? 0 : 1);'; then \
+    else \
         pecl install xdebug; \
-    elif php -r 'exit(PHP_VERSION_ID >= 70000 ? 0 : 1);'; then \
-        pecl install xdebug-3.1.6; \
     fi
 
 FROM v1_3 AS v2_0
@@ -65,7 +56,7 @@ RUN set -e; \
         docker-php-ext-install -j$(nproc) memcached redis; \
         docker-php-source delete; \
         rm /tmp/memcached.tar.gz /tmp/redis.tar.gz; \
-    elif php -r 'exit(PHP_VERSION_ID >= 70000 ? 0 : 1);'; then \
+    else \
         pecl install memcached --with-libmemcached-dir="/usr"; \
         docker-php-ext-enable memcached; \
         pecl install redis; \
