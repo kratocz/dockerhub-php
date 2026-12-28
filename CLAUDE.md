@@ -35,6 +35,7 @@ The publish workflow (.github/workflows/publish.yml) runs daily at 17:45 UTC and
 - GitHub disables the scheduled workflow after 60 days without repository activity (it happened on 2025-12-15). Check with `gh workflow list --all`, enable with `gh workflow enable publish.yml`
 - Uses `lucacome/docker-image-update-checker` to rebuild only when base images update (on scheduled runs)
 - Builds all version stages (1.2, 1.3, 2.0, 2.1) with appropriate tags
+- `publish.yml` holds the matrix and calls the reusable workflow `build-image.yml` for each item. It builds amd64 and arm64 on native runners (`.github/scripts/build.sh`), pushes them without a tag, and then joins them under the final tags (`.github/scripts/publish.sh`). Tags change only if both platforms were built.
 - The `latest` tag points to PHP 8.2 CLI (`latest_php_version` in the workflow)
 
 ## Common Commands

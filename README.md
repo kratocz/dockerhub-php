@@ -4,7 +4,7 @@ Docker images based on official PHP images, extended with commonly used extensio
 
 ## Download
 
-Pre-built images are available on Docker Hub: https://hub.docker.com/r/krato/php
+Pre-built images for `linux/amd64` and `linux/arm64` are available on Docker Hub: https://hub.docker.com/r/krato/php
 
 ## Supported PHP Versions
 
